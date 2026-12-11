@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="th" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maieverything-แปลงลิงค์ | แปลงรูปภาพและวิดีโอเป็นลิงก์ในห้วงอวกาศ</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        space: {
+                            950: '#060211',
+                            900: '#0d0624',
+                            800: '#180c3d',
+                            700: '#26145e',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #060211;
+            color: #f8fafc;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* Animated Starfield Canvas */
+        #starfield {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -2;
+            pointer-events: none;
+        }
+
+        /* Cosmic Purple-Pink-Indigo Nebula Orbs */
+        .nebula-layer {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .nebula-purple {
+            position: absolute;
+            top: -15%;
+            left: -10%;
+            width: 55vw;
+            height: 55vw;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.25) 0%, rgba(6, 2, 17, 0) 70%);
+            border-radius: 50%;
+            filter: blur(65px);
+        }
+
+        .nebula-pink {
+            position: absolute;
+            bottom: -15%;
+            right: -10%;
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle, rgba(236, 72, 153, 0.2) 0%, rgba(6, 2, 17, 0) 70%);
+            border-radius: 50%;
+            filter: blur(75px);
+        }
+
+        .nebula-indigo {
+            position: absolute;
+            top: 35%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 50vw;
+            height: 50vw;
+            background: radial-gradient(circle, rgba(79, 70, 229, 0.18) 0%, rgba(6, 2, 17, 0) 70%);
+            border-radius: 50%;
+            filter: blur(80px);
+        }
+
+        /* Glassmorphism UI */
+        .glass-card {
+            background: rgba(18, 9, 44, 0.58);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(168, 85, 247, 0.28);
+            box-shadow: 0 10px 35px -5px rgba(0, 0, 0, 0.55), inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+        }
+
+        .glass-card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card-hover:hover {
+            border-color: rgba(236, 72, 153, 0.55);
+            box-shadow: 0 14px 45px -5px rgba(139, 92, 246, 0.3), inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
+            transform: translateY(-2px);
+        }
+
+        /* Dropzone Active State */
+        .dropzone-active {
+            border-color: #ec4899 !important;
+            background: rgba(139, 92, 246, 0.22) !important;
+            box-shadow: 0 0 35px rgba(236, 72, 153, 0.4) !important;
+        }
+
+        /* Cosmic Gradient Text & Buttons */
+        .text-cosmic {
+            background: linear-gradient(135deg, #f3e8ff 0%, #c084fc 45%, #f472b6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .btn-cosmic {
+            background: linear-gradient(135deg, #6d28d9 0%, #9333ea 50%, #db2777 100%);
+            background-size: 200% auto;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 22px rgba(147, 51, 234, 0.45);
+        }
+        .btn-cosmic:hover:not(:disabled) {
+            background-position: right center;
+            box-shadow: 0 6px 30px rgba(236, 72, 153, 0.6);
+            transform: translateY(-1px);
+        }
+        .btn-cosmic:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060211;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3b1d7a;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7c3aed;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-purple-500 selection:text-white">
+
+    <!-- Starfield Canvas & Nebula Glow -->
+    <canvas id="starfield"></canvas>
+    <div class="nebula-layer">
+        <div class="nebula-purple"></div>
+        <div class="nebula-pink"></div>
+        <div class="nebula-indigo"></div>
+    </div>
+
+    <!-- Custom Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 pointer-events-none max-w-[90vw]"></div>
+
+    <!-- Header Navigation -->
+    <header class="w-full border-b border-purple-500/20 bg-space-950/70 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between">
+            <a href="?" class="flex items-center gap-3 group">
+                <div class="relative w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 p-[2px] shadow-lg shadow-purple-500/30 group-hover:shadow-pink-500/50 transition-all">
+                    <div class="w-full h-full bg-space-950 rounded-[14px] flex items-center justify-center relative overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-purple-600/25 to-pink-500/25"></div>
+                        <i data-lucide="orbit" class="w-6 h-6 text-purple-300 group-hover:rotate-45 transition-transform duration-500"></i>
+                    </div>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-cosmic">
+                        Maieverything-แปลงลิงค์
+                    </h1>
+                    <p class="text-[11px] sm:text-xs text-purple-300/75">
+                        สถานีแปลงรูปภาพและวิดีโอเป็นลิงก์ในห้วงอวกาศ
+                    </p>
+                </div>
+            </a>
+
+            <!-- Connection Status Pill -->
+            <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-purple-950/80 border border-purple-500/30 text-xs text-purple-200 shadow-inner">
+                <span class="relative flex h-2 w-2">
+                    <span id="status-ping" class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span id="status-dot" class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <span id="status-text" class="hidden sm:inline">กำลังเชื่อมต่อคลาวด์...</span>
+                <span id="status-text-mobile" class="sm:hidden">ออนไลน์</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-8 sm:py-12">
+
+        <!-- ========================================================= -->
+        <!-- VIEWER MODE SECTION (Shown when ?id=XXX is in URL)        -->
+        <!-- ========================================================= -->
+        <section id="viewer-section" class="hidden">
+            <div class="glass-card rounded-3xl p-5 sm:p-8 border-purple-400/35">
+                <!-- Viewer Header -->
+                <div class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-purple-500/20">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-11 h-11 rounded-2xl bg-purple-500/20 border border-purple-400/30 flex items-center justify-center text-pink-400 shrink-0">
+                            <i data-lucide="sparkles" class="w-5 h-5"></i>
+                        </div>
+                        <div class="min-w-0">
+                            <span class="inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-pink-500/20 text-pink-300 border border-pink-500/30 mb-1">
+                                โหมดแสดงผลไฟล์ (Viewer Mode)
+                            </span>
+                            <h2 id="viewer-filename" class="text-base sm:text-xl font-bold text-white truncate">กำลังโหลดข้อมูลไฟล์...</h2>
+                            <p id="viewer-meta" class="text-xs text-purple-300/80 mt-0.5">กำลังดึงสัญญาณจากฐานข้อมูลอวกาศ...</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 w-full sm:w-auto">
+                        <button id="viewer-copy-btn" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-purple-900/70 hover:bg-purple-800 border border-purple-500/40 text-xs sm:text-sm font-medium text-purple-100 flex items-center justify-center gap-2 transition">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                            <span>คัดลอกลิงก์หน้านี้</span>
+                        </button>
+                        <a href="?" class="btn-cosmic flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-white flex items-center justify-center gap-2">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>สร้างลิงก์ใหม่</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Viewer Loading State -->
+                <div id="viewer-loading" class="py-20 flex flex-col items-center justify-center text-center">
+                    <div class="w-14 h-14 rounded-full border-4 border-purple-500/30 border-t-pink-500 animate-spin mb-4"></div>
+                    <p class="text-purple-200 font-medium">กำลังรับสัญญาณภาพและวิดีโอจากดาวเทียม...</p>
+                </div>
+
+                <!-- Viewer Error State -->
+                <div id="viewer-error" class="hidden py-16 flex flex-col items-center justify-center text-center">
+                    <div class="w-16 h-16 rounded-2xl bg-rose-500/20 border border-rose-500/40 flex items-center justify-center text-rose-400 mb-4">
+                        <i data-lucide="alert-triangle" class="w-8 h-8"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">ไม่พบไฟล์ในระบบหรือลิงก์ไม่ถูกต้อง</h3>
+                    <p class="text-purple-300/80 text-sm max-w-md mb-6">
+                        ลิงก์นี้อาจไม่มีอยู่ในฐานข้อมูล หรือเป็นไฟล์ขนาดใหญ่เกิน 800KB ที่ทำงานแบบชั่วคราวบนเบราว์เซอร์ต้นทาง
+                    </p>
+                    <a href="?" class="btn-cosmic px-6 py-3 rounded-2xl font-medium text-white inline-flex items-center gap-2">
+                        <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        <span>กลับไปหน้าหลักเพื่อแปลงไฟล์</span>
+                    </a>
+                </div>
+
+                <!-- Viewer Media Content -->
+                <div id="viewer-content" class="hidden flex flex-col items-center">
+                    <div class="w-full max-h-[72vh] rounded-2xl overflow-hidden bg-black/70 border border-purple-500/30 flex items-center justify-center p-2 sm:p-4 shadow-2xl">
+                        <img id="viewer-img" class="hidden max-w-full max-h-[66vh] object-contain rounded-xl" alt="Shared Media">
+                        <video id="viewer-video" class="hidden max-w-full max-h-[66vh] rounded-xl" controls autoplay playsinline></video>
+                    </div>
+
+                    <div class="w-full mt-6 flex flex-wrap items-center justify-between gap-4 bg-space-950/70 p-4 rounded-2xl border border-purple-500/25">
+                        <div class="flex items-center gap-2 text-xs sm:text-sm text-purple-300">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+                            <span>จัดเก็บและส่งสัญญาณโดย Maieverything Cloud</span>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                            <button id="viewer-copy-direct-btn" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-purple-900/60 hover:bg-purple-800 border border-purple-500/30 text-purple-100 text-xs sm:text-sm font-medium flex items-center justify-center gap-2 transition">
+                                <i data-lucide="code" class="w-4 h-4"></i>
+                                <span>คัดลอก Direct Data URL</span>
+                            </button>
+                            <a id="viewer-download-btn" href="#" download="maieverything-file" class="flex-1 sm:flex-none px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/50 transition">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>ดาวน์โหลดไฟล์</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- CONVERTER MODE SECTION (Default Main Application)         -->
+        <!-- ========================================================= -->
+        <section id="converter-section">
+            <!-- Hero Section & Real-time Stats -->
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-900/50 border border-purple-400/30 text-purple-200 text-xs sm:text-sm font-medium mb-4 animate-float">
+                    <i data-lucide="rocket" class="w-4 h-4 text-pink-400"></i>
+                    <span>รวดเร็ว ปลอดภัย ใช้งานได้จริงทันที</span>
+                </div>
+                <h2 class="text-3xl sm:text-5xl font-bold tracking-tight mb-4 leading-tight">
+                    แปลงไฟล์ <span class="text-cosmic">รูปภาพ & วิดีโอ</span><br class="hidden sm:inline"> เป็นลิงก์พร้อมแชร์ในพริบตา
+                </h2>
+                <p class="text-purple-200/80 text-sm sm:text-base max-w-xl mx-auto">
+                    ลากไฟล์รูปภาพหรือวิดีโอของคุณมาวางเพื่อสร้างลิงก์แชร์ถาวร ลิงก์เปิดดูทันที และ Direct Data URL ได้อย่างง่ายดาย
+                </p>
+
+                <!-- Real-time Global Statistics Cards -->
+                <div class="grid grid-cols-2 gap-4 sm:gap-6 max-w-xl mx-auto mt-8">
+                    <!-- Total Conversions Card -->
+                    <div class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 text-left relative overflow-hidden">
+                        <div class="absolute -right-3 -bottom-3 opacity-10">
+                            <i data-lucide="link" class="w-24 h-24 text-purple-300"></i>
+                        </div>
+                        <div class="flex items-center gap-2 text-purple-300 text-xs sm:text-sm font-medium mb-1.5">
+                            <i data-lucide="zap" class="w-4 h-4 text-pink-400 shrink-0"></i>
+                            <span>แปลงไฟล์แล้วทั้งหมด</span>
+                        </div>
+                        <div class="flex items-baseline gap-2">
+                            <span id="stat-conversions" class="text-2xl sm:text-4xl font-bold text-white tracking-tight">0</span>
+                            <span class="text-xs text-purple-300/70">ไฟล์</span>
+                        </div>
+                    </div>
+
+                    <!-- Total Users Card -->
+                    <div class="glass-card glass-card-hover rounded-2xl p-4 sm:p-5 text-left relative overflow-hidden">
+                        <div class="absolute -right-3 -bottom-3 opacity-10">
+                            <i data-lucide="users" class="w-24 h-24 text-pink-300"></i>
+                        </div>
+                        <div class="flex items-center gap-2 text-purple-300 text-xs sm:text-sm font-medium mb-1.5">
+                            <i data-lucide="globe" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+                            <span>ผู้ใช้งานทั้งหมด</span>
+                        </div>
+                        <div class="flex items-baseline gap-2">
+                            <span id="stat-users" class="text-2xl sm:text-4xl font-bold text-white tracking-tight">1</span>
+                            <span class="text-xs text-purple-300/70">คน</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Upload & Conversion Box -->
+            <div class="glass-card rounded-3xl p-5 sm:p-8 shadow-2xl relative overflow-hidden">
+                <!-- Decorative Top Cosmic Line -->
+                <div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-indigo-500 via-pink-500 to-purple-500 opacity-80"></div>
+
+                <!-- Step 1: Drag & Drop Upload Area -->
+                <div id="dropzone" class="border-2 border-dashed border-purple-400/40 hover:border-pink-400/80 rounded-2xl p-8 sm:p-12 text-center cursor-pointer transition-all bg-space-950/50 hover:bg-purple-950/30 group relative">
+                    <input type="file" id="file-input" class="hidden" accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,video/quicktime">
+                    
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-indigo-600/30 via-purple-600/30 to-pink-600/30 border border-purple-400/30 flex items-center justify-center group-hover:scale-110 transition-transform duration-300 shadow-lg shadow-purple-900/40">
+                        <i data-lucide="cloud-upload" class="w-8 h-8 sm:w-10 sm:h-10 text-purple-200 group-hover:text-pink-300 transition-colors"></i>
+                    </div>
+                    
+                    <h3 class="text-lg sm:text-xl font-semibold text-white mb-2">
+                        ลากไฟล์มาวางที่นี่ หรือ <span class="text-pink-400 underline decoration-pink-400/50 underline-offset-4">คลิกเพื่อเลือกไฟล์</span>
+                    </h3>
+                    <p class="text-xs sm:text-sm text-purple-300/80 max-w-md mx-auto mb-4">
+                        รองรับรูปภาพ (JPG, PNG, GIF, WEBP) และวิดีโอ (MP4, WEBM, MOV)
+                    </p>
+                    <div class="inline-flex flex-wrap justify-center gap-2 text-[11px] text-purple-200/80">
+                        <span class="px-3 py-1 rounded-full bg-purple-950/90 border border-purple-500/30">ไฟล์ ≤ 800KB: บันทึกคลาวด์แชร์ข้ามเครื่องได้</span>
+                        <span class="px-3 py-1 rounded-full bg-purple-950/90 border border-purple-500/30">ไฟล์ &gt; 800KB: สร้างลิงก์ Blob URL เล่นทันที</span>
+                    </div>
+                </div>
+
+                <!-- Step 2: File Preview & Conversion Progress (Hidden until file selected) -->
+                <div id="preview-area" class="hidden mt-6">
+                    <div class="bg-space-950/75 rounded-2xl p-4 sm:p-6 border border-purple-500/30">
+                        <div class="flex flex-col md:flex-row gap-6 items-center">
+                            <!-- Media Thumbnail/Preview -->
+                            <div class="w-full md:w-1/2 aspect-video rounded-xl bg-black/80 border border-purple-500/25 overflow-hidden flex items-center justify-center relative">
+                                <img id="preview-img" class="hidden w-full h-full object-contain" alt="Preview">
+                                <video id="preview-video" class="hidden w-full h-full object-contain" controls playsinline></video>
+                                <span id="file-type-badge" class="absolute top-3 left-3 px-2.5 py-1 rounded-lg text-xs font-semibold bg-purple-900/90 text-purple-100 border border-purple-400/30 backdrop-blur-sm">
+                                    MEDIA
+                                </span>
+                            </div>
+
+                            <!-- File Details & Action Button -->
+                            <div class="w-full md:w-1/2 flex flex-col justify-between space-y-4">
+                                <div>
+                                    <div class="flex items-start justify-between gap-2">
+                                        <h4 id="selected-filename" class="text-base sm:text-lg font-semibold text-white break-all line-clamp-2">filename.png</h4>
+                                        <button id="clear-file-btn" title="ยกเลิกไฟล์นี้" class="p-2 rounded-lg text-purple-300 hover:text-rose-400 hover:bg-rose-500/10 transition shrink-0">
+                                            <i data-lucide="x" class="w-5 h-5"></i>
+                                        </button>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-3 mt-2 text-xs text-purple-300/85">
+                                        <span id="selected-filesize" class="flex items-center gap-1">
+                                            <i data-lucide="hard-drive" class="w-3.5 h-3.5"></i> 0 KB
+                                        </span>
+                                        <span id="selected-storage-mode" class="flex items-center gap-1 text-emerald-400">
+                                            <i data-lucide="cloud" class="w-3.5 h-3.5"></i> พร้อมบันทึกคลาวด์
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <!-- Notice for Large Files (> 800KB) -->
+                                <div id="large-file-notice" class="hidden p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/35 text-xs text-amber-200/95 leading-relaxed">
+                                    <div class="flex items-start gap-2">
+                                        <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>
+                                        <div>
+                                            <strong class="text-amber-300">ไฟล์มีขนาดใหญ่กว่า 800KB:</strong> ระบบจะสร้างลิงก์ <b>Blob URL</b> ซึ่งสามารถเปิดดูในเบราว์เซอร์นี้ได้ทันทีและดาวน์โหลดเก็บไว้ได้ (รูปภาพขนาดใหญ่จะถูกบีบอัดให้อัตโนมัติหากทำได้เพื่อให้แชร์ข้ามเครื่องได้)
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Conversion Progress Bar -->
+                                <div id="progress-container" class="hidden space-y-1.5">
+                                    <div class="flex justify-between text-xs text-purple-200">
+                                        <span id="progress-label">กำลังประมวลผลและเข้ารหัสไฟล์...</span>
+                                        <span id="progress-percent">0%</span>
+                                    </div>
+                                    <div class="w-full h-2.5 bg-space-900 rounded-full overflow-hidden border border-purple-500/30">
+                                        <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 transition-all duration-300" style="width: 0%"></div>
+                                    </div>
+                                </div>
+
+                                <!-- Convert Button -->
+                                <button id="convert-btn" class="btn-cosmic w-full py-3.5 px-6 rounded-xl font-semibold text-white text-base flex items-center justify-center gap-2 shadow-lg">
+                                    <i data-lucide="wand-2" class="w-5 h-5"></i>
+                                    <span id="convert-btn-text">แปลงไฟล์เป็นลิงก์ทันที</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Generated Link Result Box (Hidden until converted) -->
+                <div id="result-area" class="hidden mt-6">
+                    <div class="rounded-2xl p-5 sm:p-6 bg-gradient-to-br from-purple-900/55 via-space-900/85 to-pink-900/45 border border-pink-500/45 shadow-xl">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div class="flex items-center gap-2.5 text-emerald-400 font-semibold text-sm sm:text-base">
+                                <div class="w-7 h-7 rounded-full bg-emerald-500/20 flex items-center justify-center">
+                                    <i data-lucide="check" class="w-4 h-4"></i>
+                                </div>
+                                <span>สร้างลิงก์สำเร็จเรียบร้อยแล้ว!</span>
+                            </div>
+                            <span id="result-mode-badge" class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                ลิงก์คลาวด์ถาวร (?id=...)
+                            </span>
+                        </div>
+
+                        <!-- Blob URL Warning Banner inside Result (if > 800KB) -->
+                        <div id="result-blob-warning" class="hidden mb-4 p-3 rounded-xl bg-amber-500/15 border border-amber-500/35 text-xs text-amber-200 flex items-center gap-2">
+                            <i data-lucide="alert-circle" class="w-4 h-4 text-amber-400 shrink-0"></i>
+                            <span>ลิงก์นี้เป็น <b>Blob URL</b> สามารถเปิดดูในเบราว์เซอร์นี้ได้ทันที หรือกดปุ่มดาวน์โหลดไฟล์ด้านล่าง</span>
+                        </div>
+
+                        <!-- Primary Shareable Link -->
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-medium text-purple-200 mb-1.5">
+                                    ลิงก์สำหรับแชร์และเปิดดู (Shareable Link)
+                                </label>
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                    <input type="text" id="generated-share-url" readonly class="w-full bg-space-950/95 border border-purple-500/45 rounded-xl px-4 py-3 text-sm text-purple-100 focus:outline-none focus:border-pink-500 font-mono">
+                                    <div class="flex gap-2 shrink-0">
+                                        <button id="copy-share-btn" class="btn-cosmic flex-1 sm:flex-none px-5 py-3 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2">
+                                            <i data-lucide="copy" class="w-4 h-4"></i>
+                                            <span>คัดลอกลิงก์</span>
+                                        </button>
+                                        <a id="open-share-btn" href="#" target="_blank" class="px-4 py-3 rounded-xl bg-purple-900/75 hover:bg-purple-800 border border-purple-400/35 text-purple-100 text-sm font-medium flex items-center justify-center gap-1.5 transition" title="เปิดดูในหน้าต่างใหม่">
+                                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                                            <span class="sm:hidden">เปิดดู</span>
+                                        </a>
+                                        <a id="result-download-btn" href="#" download="maieverything-file" class="px-4 py-3 rounded-xl bg-emerald-600/85 hover:bg-emerald-500 text-white text-sm font-medium flex items-center justify-center gap-1.5 transition" title="ดาวน์โหลดไฟล์">
+                                            <i data-lucide="download" class="w-4 h-4"></i>
+                                            <span class="sm:hidden">ดาวน์โหลด</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Secondary Direct Data URL (Base64) -->
+                            <div id="direct-data-container" class="pt-3 border-t border-purple-500/25">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <label class="text-xs font-medium text-purple-300/90">
+                                        Direct Data URL (Base64 สำหรับฝังเว็บไซต์หรือโค้ด)
+                                    </label>
+                                    <button id="copy-direct-btn" class="text-xs text-pink-400 hover:text-pink-300 font-medium flex items-center gap-1 transition">
+                                        <i data-lucide="copy" class="w-3.5 h-3.5"></i> คัดลอก Direct Data URL
+                                    </button>
+                                </div>
+                                <input type="text" id="generated-direct-url" readonly class="w-full bg-space-950/70 border border-purple-500/25 rounded-xl px-3 py-2 text-xs text-purple-300/75 focus:outline-none font-mono truncate">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Conversions History Section -->
+            <div class="mt-12">
+                <div class="flex items-center justify-between mb-5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-9 h-9 rounded-xl bg-purple-500/20 border border-purple-400/30 flex items-center justify-center text-pink-400">
+                            <i data-lucide="history" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg sm:text-xl font-bold text-white">ประวัติการแปลงล่าสุด</h3>
+                            <p class="text-xs text-purple-300/70">รายการไฟล์ที่เพิ่งสร้างลิงก์ในระบบ</p>
+                        </div>
+                    </div>
+                    <span class="inline-flex items-center gap-1.5 text-xs text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        อัปเดตสด
+                    </span>
+                </div>
+
+                <!-- History Grid -->
+                <div id="history-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Empty State -->
+                    <div id="history-empty" class="col-span-full glass-card rounded-2xl p-10 text-center text-purple-300/75 text-sm">
+                        <i data-lucide="sparkles" class="w-9 h-9 mx-auto mb-2.5 text-purple-400/60"></i>
+                        <p class="font-medium text-purple-200 mb-1">ยังไม่มีประวัติการแปลงไฟล์ในขณะนี้</p>
+                        <p class="text-xs text-purple-300/60">อัปโหลดรูปภาพหรือวิดีโอด้านบนเพื่อเริ่มต้นสร้างลิงก์แรกของคุณ</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-16 border-t border-purple-500/20 bg-space-950/85 py-8 text-center text-xs text-purple-300/65">
+        <div class="max-w-5xl mx-auto px-4">
+            <p class="font-semibold text-purple-200/85 mb-1">Maieverything-แปลงลิงค์ &copy; 2026</p>
+            <p>ขับเคลื่อนด้วยเทคโนโลยีคลาวด์ในห้วงอวกาศสีม่วง • รองรับทั้งรูปภาพและวิดีโอ</p>
+        </div>
+    </footer>
+
+    <!-- Animated Starfield Background Script -->
+    <script>
+        (function initStarfield() {
+            const canvas = document.getElementById('starfield');
+            const ctx = canvas.getContext('2d');
+            let stars = [];
+            let width, height;
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+
+            function createStars() {
+                stars = [];
+                const count = Math.min(Math.floor((width * height) / 6500), 220);
+                const colors = ['#ffffff', '#f3e8ff', '#fae8ff', '#c084fc', '#f472b6', '#818cf8'];
+                for (let i = 0; i < count; i++) {
+                    stars.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        radius: Math.random() * 1.7 + 0.3,
+                        color: colors[Math.floor(Math.random() * colors.length)],
+                        alpha: Math.random(),
+                        speedY: Math.random() * 0.25 + 0.05,
+                        twinkleSpeed: Math.random() * 0.02 + 0.005
+                    });
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                for (let star of stars) {
+                    star.y -= star.speedY;
+                    if (star.y < 0) {
+                        star.y = height;
+                        star.x = Math.random() * width;
+                    }
+                    star.alpha += star.twinkleSpeed;
+                    if (star.alpha > 1 || star.alpha < 0.2) {
+                        star.twinkleSpeed = -star.twinkleSpeed;
+                    }
+
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = star.color;
+                    ctx.globalAlpha = Math.max(0.1, Math.min(1, star.alpha));
+                    ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+                requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('resize', () => {
+                resize();
+                createStars();
+            });
+
+            resize();
+            createStars();
+            animate();
+        })();
+    </script>
+
+    <!-- Main Application & Firebase Firestore Module -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, doc, getDoc, setDoc, addDoc, 
+            onSnapshot, collection, increment, serverTimestamp 
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Render Lucide Icons immediately
+        lucide.createIcons();
+
+        // Constants
+        const MAX_CLOUD_BYTES = 800 * 1024; // 800KB limit for Firestore document storage
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'maieverything-link-converter';
+
+        // App State
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let selectedFile = null;
+        let selectedFileObjectUrl = null;
+        let sessionHistory = [];
+        let cloudHistory = [];
+
+        // Check URL Parameters for Viewer Mode (?id=... or ?file=...)
+        const urlParams = new URLSearchParams(window.location.search);
+        const sharedFileId = urlParams.get('id') || urlParams.get('file');
+
+        // Custom Toast Notification (No alert() used)
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const styleClass = type === 'success' 
+                ? 'bg-purple-950/95 border-emerald-400/50 text-emerald-200' 
+                : type === 'error' 
+                ? 'bg-rose-950/95 border-rose-400/50 text-rose-200'
+                : 'bg-purple-950/95 border-amber-400/50 text-amber-200';
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border backdrop-blur-md shadow-2xl text-xs sm:text-sm font-medium transform transition-all duration-300 translate-y-4 opacity-0 ${styleClass}`;
+            toast.innerHTML = `
+                <i data-lucide="${type === 'success' ? 'check-circle-2' : type === 'error' ? 'alert-circle' : 'info'}" class="w-4 h-4 shrink-0"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            lucide.createIcons({ root: toast });
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-4', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-4', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Safe Clipboard Copy (Works inside iframes & mobile browsers)
+        function copyToClipboard(text, successMsg = 'คัดลอกลิงก์เรียบร้อยแล้ว!') {
+            if (!text) return;
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            textArea.style.top = "0";
+            document.body.appendChild(textArea);
+            textArea.focus();
+            textArea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMsg, 'success');
+            } catch (err) {
+                showToast('ไม่สามารถคัดลอกอัตโนมัติได้ กรุณากดคัดลอกด้วยตนเอง', 'error');
+            }
+            document.body.removeChild(textArea);
+        }
+
+        // Format Bytes
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // Compress Image so even larger photos can fit under 800KB when possible
+        function compressImageToDataURL(file, maxWidth = 1400, quality = 0.82) {
+            return new Promise((resolve, reject) => {
+                if (file.type === 'image/gif' || file.size <= MAX_CLOUD_BYTES) {
+                    const reader = new FileReader();
+                    reader.onload = (e) => resolve(e.target.result);
+                    reader.onerror = reject;
+                    reader.readAsDataURL(file);
+                    return;
+                }
+
+                const img = new Image();
+                const objectUrl = URL.createObjectURL(file);
+                img.onload = () => {
+                    URL.revokeObjectURL(objectUrl);
+                    let width = img.width;
+                    let height = img.height;
+
+                    if (width > maxWidth) {
+                        height = Math.round((height * maxWidth) / width);
+                        width = maxWidth;
+                    }
+
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+
+                    const outputType = file.type === 'image/png' ? 'image/webp' : 'image/jpeg';
+                    let dataUrl = canvas.toDataURL(outputType, quality);
+
+                    if (dataUrl.length > MAX_CLOUD_BYTES) {
+                        dataUrl = canvas.toDataURL('image/jpeg', 0.65);
+                    }
+                    resolve(dataUrl);
+                };
+                img.onerror = (err) => {
+                    URL.revokeObjectURL(objectUrl);
+                    reject(err);
+                };
+                img.src = objectUrl;
+            });
+        }
+
+        // Read File directly as Base64 Data URL
+        function readFileAsDataURL(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (e) => resolve(e.target.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Update Progress Bar Helper
+        function setProgress(percent, label) {
+            const container = document.getElementById('progress-container');
+            const bar = document.getElementById('progress-bar');
+            const pctText = document.getElementById('progress-percent');
+            const lblText = document.getElementById('progress-label');
+
+            container.classList.remove('hidden');
+            bar.style.width = `${percent}%`;
+            pctText.textContent = `${percent}%`;
+            if (label) lblText.textContent = label;
+        }
+
+        // Initialize Firebase & Auth (Following Strict Rules)
+        async function initFirebase() {
+            try {
+                if (typeof __firebase_config === 'undefined') {
+                    throw new Error('Firebase config is not defined');
+                }
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                // Rule 3: Auth Before Queries
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                document.getElementById('status-text').textContent = 'เชื่อมต่อจักรวาลคลาวด์แล้ว';
+                document.getElementById('status-text-mobile').textContent = 'ออนไลน์';
+
+                if (sharedFileId) {
+                    loadSharedFile(sharedFileId);
+                } else {
+                    setupRealtimeStats();
+                    trackUniqueUser();
+                    listenRecentHistory();
+                }
+
+            } catch (error) {
+                console.warn("Running in standalone fallback mode:", error);
+                document.getElementById('status-dot').classList.replace('bg-emerald-500', 'bg-amber-500');
+                document.getElementById('status-ping').classList.replace('bg-emerald-400', 'bg-amber-400');
+                document.getElementById('status-text').textContent = 'โหมดเบราว์เซอร์ท้องถิ่น';
+                document.getElementById('status-text-mobile').textContent = 'ท้องถิ่น';
+
+                if (sharedFileId) {
+                    showViewerError();
+                }
+            }
+        }
+
+        // Track Unique User in Firestore (Rule 1 Path)
+        async function trackUniqueUser() {
+            if (!db || !currentUser) return;
+            try {
+                const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'registered_users', currentUser.uid);
+                const userSnap = await getDoc(userRef);
+                const statsRef = doc(db, 'artifacts', appId, 'public', 'data', 'global_stats', 'summary');
+
+                if (!userSnap.exists()) {
+                    await setDoc(userRef, {
+                        uid: currentUser.uid,
+                        joinedAt: serverTimestamp()
+                    });
+                    await setDoc(statsRef, {
+                        totalUsers: increment(1)
+                    }, { merge: true });
+                }
+            } catch (err) {
+                console.warn("User tracking skipped:", err);
+            }
+        }
+
+        // Real-time Global Stats Listener (Rule 1 & Error Callback)
+        function setupRealtimeStats() {
+            if (!db || !currentUser) return;
+            const statsRef = doc(db, 'artifacts', appId, 'public', 'data', 'global_stats', 'summary');
+
+            onSnapshot(statsRef, (docSnap) => {
+                if (docSnap.exists()) {
+                    const data = docSnap.data();
+                    const totalConversions = data.totalConversions || 0;
+                    const totalUsers = data.totalUsers || 1;
+                    document.getElementById('stat-conversions').textContent = totalConversions.toLocaleString('th-TH');
+                    document.getElementById('stat-users').textContent = totalUsers.toLocaleString('th-TH');
+                } else {
+                    setDoc(statsRef, { totalConversions: 0, totalUsers: 1 }, { merge: true }).catch(() => {});
+                }
+            }, (error) => {
+                console.error("Stats listener error:", error);
+            });
+        }
+
+        // Listen to Recent Conversions (Rule 2: No orderBy/where/limit in Firestore query; sort in JS)
+        function listenRecentHistory() {
+            if (!db || !currentUser) return;
+            const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'shared_media');
+
+            onSnapshot(colRef, (snapshot) => {
+                const items = [];
+                snapshot.forEach((docSnap) => {
+                    items.push({ id: docSnap.id, ...docSnap.data() });
+                });
+
+                items.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+                cloudHistory = items.slice(0, 6);
+                renderHistoryCards();
+            }, (error) => {
+                console.error("History listener error:", error);
+            });
+        }
+
+        // Render History Grid
+        function renderHistoryCards() {
+            const container = document.getElementById('history-list');
+            const emptyState = document.getElementById('history-empty');
+
+            const combined = [...sessionHistory, ...cloudHistory];
+            const uniqueMap = new Map();
+            combined.forEach(item => {
+                if (!uniqueMap.has(item.id)) uniqueMap.set(item.id, item);
+            });
+            const finalItems = Array.from(uniqueMap.values()).slice(0, 6);
+
+            if (finalItems.length === 0) {
+                if (emptyState) emptyState.classList.remove('hidden');
+                return;
+            }
+
+            if (emptyState) emptyState.classList.add('hidden');
+            container.innerHTML = '';
+
+            const baseUrl = window.location.origin + window.location.pathname;
+
+            finalItems.forEach(item => {
+                const shareUrl = item.isLocalBlob ? item.blobUrl : `${baseUrl}?id=${item.id}`;
+                const isVideo = item.mimeType && item.mimeType.startsWith('video/');
+
+                const card = document.createElement('div');
+                card.className = 'glass-card glass-card-hover rounded-2xl p-4 flex flex-col justify-between gap-3';
+                card.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-xl bg-space-950 border border-purple-500/30 overflow-hidden flex items-center justify-center shrink-0">
+                            ${!isVideo && (item.dataUrl || item.blobUrl)
+                                ? `<img src="${item.dataUrl || item.blobUrl}" class="w-full h-full object-cover" alt="thumb">`
+                                : `<i data-lucide="${isVideo ? 'film' : 'image'}" class="w-5 h-5 text-pink-400"></i>`
+                            }
+                        </div>
+                        <div class="min-w-0 flex-1">
+                            <p class="text-sm font-semibold text-white truncate" title="${item.fileName}">${item.fileName || 'ไฟล์สื่อ'}</p>
+                            <div class="flex items-center gap-2 text-[11px] text-purple-300/75 mt-0.5">
+                                <span class="px-1.5 py-0.5 rounded bg-purple-900/70 text-purple-200 font-medium">${isVideo ? 'วิดีโอ' : 'รูปภาพ'}</span>
+                                <span>${item.fileSizeText || ''}</span>
+                                ${item.isLocalBlob ? '<span class="text-amber-400">• Blob</span>' : '<span class="text-emerald-400">• Cloud</span>'}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 pt-2.5 border-t border-purple-500/20">
+                        <button class="copy-item-btn flex-1 py-2 px-3 rounded-xl bg-purple-900/65 hover:bg-purple-800 border border-purple-500/30 text-xs font-medium text-purple-100 flex items-center justify-center gap-1.5 transition" data-url="${shareUrl}">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>คัดลอกลิงก์</span>
+                        </button>
+                        <a href="${shareUrl}" target="_blank" class="py-2 px-3 rounded-xl bg-pink-600/25 hover:bg-pink-600/45 border border-pink-500/35 text-xs font-medium text-pink-200 flex items-center justify-center gap-1 transition" title="เปิดดูไฟล์">
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                            <span>เปิดดู</span>
+                        </a>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            lucide.createIcons({ root: container });
+
+            container.querySelectorAll('.copy-item-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    copyToClipboard(btn.getAttribute('data-url'));
+                });
+            });
+        }
+
+        // Viewer Mode Logic (?id=XXX)
+        async function loadSharedFile(fileId) {
+            document.getElementById('converter-section').classList.add('hidden');
+            document.getElementById('viewer-section').classList.remove('hidden');
+
+            try {
+                if (!db) throw new Error('Database unavailable');
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'shared_media', fileId);
+                const docSnap = await getDoc(docRef);
+
+                if (!docSnap.exists()) {
+                    showViewerError();
+                    return;
+                }
+
+                const data = docSnap.data();
+                document.getElementById('viewer-loading').classList.add('hidden');
+                document.getElementById('viewer-content').classList.remove('hidden');
+
+                document.getElementById('viewer-filename').textContent = data.fileName || 'ไฟล์ที่แชร์จาก Maieverything';
+                document.getElementById('viewer-meta').textContent = `ประเภท: ${data.mimeType || 'Media'} • ขนาด: ${data.fileSizeText || 'ไม่ระบุ'}`;
+
+                const downloadBtn = document.getElementById('viewer-download-btn');
+                downloadBtn.href = data.dataUrl;
+                downloadBtn.download = data.fileName || 'maieverything-file';
+
+                if (data.mimeType && data.mimeType.startsWith('video/')) {
+                    const vid = document.getElementById('viewer-video');
+                    vid.src = data.dataUrl;
+                    vid.classList.remove('hidden');
+                } else {
+                    const img = document.getElementById('viewer-img');
+                    img.src = data.dataUrl;
+                    img.classList.remove('hidden');
+                }
+
+                document.getElementById('viewer-copy-btn').addEventListener('click', () => {
+                    copyToClipboard(window.location.href, 'คัดลอกลิงก์หน้าแสดงผลแล้ว!');
+                });
+
+                document.getElementById('viewer-copy-direct-btn').addEventListener('click', () => {
+                    copyToClipboard(data.dataUrl, 'คัดลอก Direct Data URL (Base64) แล้ว!');
+                });
+
+            } catch (err) {
+                console.error("Viewer load error:", err);
+                showViewerError();
+            }
+        }
+
+        function showViewerError() {
+            document.getElementById('viewer-loading').classList.add('hidden');
+            document.getElementById('viewer-error').classList.remove('hidden');
+        }
+
+        // UI Elements
+        const dropzone = document.getElementById('dropzone');
+        const fileInput = document.getElementById('file-input');
+        const previewArea = document.getElementById('preview-area');
+        const previewImg = document.getElementById('preview-img');
+        const previewVideo = document.getElementById('preview-video');
+        const fileTypeBadge = document.getElementById('file-type-badge');
+        const selectedFilename = document.getElementById('selected-filename');
+        const selectedFilesize = document.getElementById('selected-filesize');
+        const selectedStorageMode = document.getElementById('selected-storage-mode');
+        const largeFileNotice = document.getElementById('large-file-notice');
+        const clearFileBtn = document.getElementById('clear-file-btn');
+        const convertBtn = document.getElementById('convert-btn');
+        const convertBtnText = document.getElementById('convert-btn-text');
+        const resultArea = document.getElementById('result-area');
+        const generatedShareUrl = document.getElementById('generated-share-url');
+        const generatedDirectUrl = document.getElementById('generated-direct-url');
+        const directDataContainer = document.getElementById('direct-data-container');
+        const copyShareBtn = document.getElementById('copy-share-btn');
+        const openShareBtn = document.getElementById('open-share-btn');
+        const resultDownloadBtn = document.getElementById('result-download-btn');
+        const copyDirectBtn = document.getElementById('copy-direct-btn');
+        const resultModeBadge = document.getElementById('result-mode-badge');
+        const resultBlobWarning = document.getElementById('result-blob-warning');
+
+        // File Selection Handler
+        function handleFileSelect(file) {
+            if (!file) return;
+
+            const isImage = file.type.startsWith('image/');
+            const isVideo = file.type.startsWith('video/');
+
+            if (!isImage && !isVideo) {
+                showToast('กรุณาเลือกไฟล์รูปภาพ (JPG, PNG, GIF, WEBP) หรือวิดีโอ (MP4, WEBM, MOV) เท่านั้น', 'error');
+                return;
+            }
+
+            if (selectedFileObjectUrl) {
+                URL.revokeObjectURL(selectedFileObjectUrl);
+            }
+
+            selectedFile = file;
+            selectedFileObjectUrl = URL.createObjectURL(file);
+
+            resultArea.classList.add('hidden');
+            document.getElementById('progress-container').classList.add('hidden');
+            previewArea.classList.remove('hidden');
+
+            selectedFilename.textContent = file.name;
+            selectedFilesize.innerHTML = `<i data-lucide="hard-drive" class="w-3.5 h-3.5"></i> ${formatBytes(file.size)}`;
+
+            if (isImage) {
+                fileTypeBadge.textContent = 'รูปภาพ (IMAGE)';
+                previewImg.src = selectedFileObjectUrl;
+                previewImg.classList.remove('hidden');
+                previewVideo.classList.add('hidden');
+                previewVideo.pause();
+            } else {
+                fileTypeBadge.textContent = 'วิดีโอ (VIDEO)';
+                previewVideo.src = selectedFileObjectUrl;
+                previewVideo.classList.remove('hidden');
+                previewImg.classList.add('hidden');
+            }
+
+            if (file.size <= MAX_CLOUD_BYTES) {
+                largeFileNotice.classList.add('hidden');
+                selectedStorageMode.innerHTML = `<i data-lucide="cloud" class="w-3.5 h-3.5"></i> ขนาด ≤ 800KB (บันทึกคลาวด์ถาวร)`;
+                selectedStorageMode.className = 'flex items-center gap-1 text-emerald-400';
+            } else {
+                largeFileNotice.classList.remove('hidden');
+                selectedStorageMode.innerHTML = `<i data-lucide="zap" class="w-3.5 h-3.5"></i> ขนาด &gt; 800KB (${isImage ? 'บีบอัดอัตโนมัติ / Blob URL' : 'สร้าง Blob URL ทันที'})`;
+                selectedStorageMode.className = 'flex items-center gap-1 text-amber-400';
+            }
+
+            lucide.createIcons({ root: previewArea });
+        }
+
+        // Dropzone Events
+        dropzone.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) {
+                handleFileSelect(e.target.files[0]);
+            }
+        });
+
+        dropzone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropzone.classList.add('dropzone-active');
+        });
+        dropzone.addEventListener('dragleave', () => {
+            dropzone.classList.remove('dropzone-active');
+        });
+        dropzone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropzone.classList.remove('dropzone-active');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+                handleFileSelect(e.dataTransfer.files[0]);
+            }
+        });
+
+        clearFileBtn.addEventListener('click', () => {
+            selectedFile = null;
+            fileInput.value = '';
+            previewArea.classList.add('hidden');
+            resultArea.classList.add('hidden');
+            previewVideo.pause();
+        });
+
+        // Convert Action
+        convertBtn.addEventListener('click', async () => {
+            if (!selectedFile) return;
+
+            convertBtn.disabled = true;
+            convertBtnText.textContent = 'กำลังแปลงไฟล์...';
+            setProgress(25, 'กำลังอ่านและเข้ารหัสข้อมูลไฟล์...');
+
+            try {
+                const isImage = selectedFile.type.startsWith('image/');
+                const baseUrl = window.location.origin + window.location.pathname;
+                let shareableLink = '';
+                let directDataUrl = '';
+                let isCloudSaved = false;
+
+                // Try preparing Base64 Data URL if image (with compression) or small video <= 800KB
+                if (isImage) {
+                    setProgress(50, 'กำลังปรับขนาดและเข้ารหัสรูปภาพ...');
+                    directDataUrl = await compressImageToDataURL(selectedFile);
+                } else if (selectedFile.size <= MAX_CLOUD_BYTES) {
+                    setProgress(50, 'กำลังเข้ารหัสไฟล์วิดีโอ...');
+                    directDataUrl = await readFileAsDataURL(selectedFile);
+                }
+
+                // Check if encoded Base64 fits comfortably inside Firestore (~950KB safe string length)
+                const fitsInFirestore = directDataUrl && directDataUrl.length <= 950 * 1024;
+
+                if (fitsInFirestore && db && currentUser) {
+                    setProgress(75, 'กำลังส่งข้อมูลขึ้นสถานีคลาวด์ Maieverything...');
+                    const mediaColRef = collection(db, 'artifacts', appId, 'public', 'data', 'shared_media');
+                    const docRef = await addDoc(mediaColRef, {
+                        fileName: selectedFile.name,
+                        mimeType: selectedFile.type,
+                        fileSizeText: formatBytes(selectedFile.size),
+                        dataUrl: directDataUrl,
+                        createdBy: currentUser.uid,
+                        createdAtMs: Date.now()
+                    });
+
+                    shareableLink = `${baseUrl}?id=${docRef.id}`;
+                    isCloudSaved = true;
+                } else {
+                    // File > 800KB (or offline mode): Generate instant playable Blob URL
+                    setProgress(80, 'กำลังสร้างลิงก์ Blob URL ความเร็วสูง...');
+                    shareableLink = URL.createObjectURL(selectedFile);
+                    isCloudSaved = false;
+
+                    sessionHistory.unshift({
+                        id: 'blob-' + Date.now(),
+                        fileName: selectedFile.name,
+                        mimeType: selectedFile.type,
+                        fileSizeText: formatBytes(selectedFile.size),
+                        blobUrl: shareableLink,
+                        isLocalBlob: true
+                    });
+                    renderHistoryCards();
+                }
+
+                // Increment Global Conversion Counter
+                if (db && currentUser) {
+                    const statsRef = doc(db, 'artifacts', appId, 'public', 'data', 'global_stats', 'summary');
+                    await setDoc(statsRef, {
+                        totalConversions: increment(1)
+                    }, { merge: true }).catch(() => {});
+                } else {
+                    const el = document.getElementById('stat-conversions');
+                    const curr = parseInt(el.textContent.replace(/,/g, '')) || 0;
+                    el.textContent = (curr + 1).toLocaleString('th-TH');
+                }
+
+                setProgress(100, 'สร้างลิงก์เสร็จสมบูรณ์!');
+
+                // Populate Result UI
+                generatedShareUrl.value = shareableLink;
+                openShareBtn.href = shareableLink;
+                resultDownloadBtn.href = isCloudSaved ? directDataUrl : shareableLink;
+                resultDownloadBtn.download = selectedFile.name;
+
+                if (isCloudSaved) {
+                    resultModeBadge.textContent = 'ลิงก์คลาวด์ถาวร (?id=...)';
+                    resultModeBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                    resultBlobWarning.classList.add('hidden');
+                } else {
+                    resultModeBadge.textContent = 'ลิงก์เบราว์เซอร์ (Blob URL)';
+                    resultModeBadge.className = 'text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                    resultBlobWarning.classList.remove('hidden');
+                }
+
+                if (directDataUrl && directDataUrl.startsWith('data:')) {
+                    generatedDirectUrl.value = directDataUrl;
+                    directDataContainer.classList.remove('hidden');
+                } else {
+                    directDataContainer.classList.add('hidden');
+                }
+
+                resultArea.classList.remove('hidden');
+                showToast('แปลงไฟล์เป็นลิงก์สำเร็จแล้ว!', 'success');
+                resultArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            } catch (err) {
+                console.error("Conversion failed:", err);
+                showToast('เกิดข้อผิดพลาดในการแปลงไฟล์ กรุณาลองใหม่อีกครั้ง', 'error');
+            } finally {
+                convertBtn.disabled = false;
+                convertBtnText.textContent = 'แปลงไฟล์เป็นลิงก์ทันที';
+            }
+        });
+
+        // Copy Button Handlers
+        copyShareBtn.addEventListener('click', () => {
+            copyToClipboard(generatedShareUrl.value, 'คัดลอกลิงก์เรียบร้อยแล้ว!');
+        });
+
+        copyDirectBtn.addEventListener('click', () => {
+            copyToClipboard(generatedDirectUrl.value, 'คัดลอก Direct Data URL (Base64) แล้ว!');
+        });
+
+        // Start Application
+        initFirebase();
+    </script>
+</body>
+</html>
